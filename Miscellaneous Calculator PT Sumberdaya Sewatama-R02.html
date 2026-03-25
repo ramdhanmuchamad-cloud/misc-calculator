@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Miscellaneous Calculator - PT Sumberdaya Sewatama</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2f7 0%, #d9e2ec 100%);
+            padding: 30px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Password Overlay Styles */
+        .password-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .password-modal {
+            background: white;
+            border-radius: 2rem;
+            padding: 2.5rem;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            animation: fadeInUp 0.4s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .password-modal h2 {
+            color: #1f4e6c;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        .password-modal p {
+            color: #5f8b9c;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #cbdde6;
+            border-radius: 40px;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            transition: 0.2s;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .password-input:focus {
+            outline: none;
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44,125,160,0.2);
+        }
+
+        .password-btn {
+            background: linear-gradient(135deg, #1e3c5c, #2c6e9e);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+        }
+
+        .password-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .main-content {
+            display: none;
+        }
+
+        .app-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .app-header h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e3c5c, #2c6e9e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .app-header p {
+            color: #2c5a74;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.15);
+            padding: 1.8rem 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        .card-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            padding-left: 0.8rem;
+            border-left: 7px solid #2c7da0;
+            color: #1f4e6c;
+        }
+        .grid-2col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 2rem;
+        }
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: #f9fbfd;
+            padding: 8px 14px;
+            border-radius: 28px;
+            transition: 0.2s;
+        }
+        .input-group label {
+            font-weight: 700;
+            width: 270px;
+            color: #1e3a4d;
+            font-size: 0.9rem;
+        }
+        .input-group input, .input-group select {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #cbdde6;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            background: white;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44,125,160,0.2);
+        }
+        .keterangan {
+            font-size: 0.7rem;
+            color: #5f8b9c;
+            margin-left: 280px;
+            margin-top: -8px;
+            padding-bottom: 6px;
+        }
+        .result-row {
+            background: #eef3fa;
+            border-radius: 2rem;
+            padding: 14px 20px;
+            margin: 16px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border: 1px solid #cde3ef;
+        }
+        .result-label {
+            font-weight: 800;
+            color: #1a506b;
+            font-size: 1rem;
+        }
+        .result-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: #ffffffcc;
+            padding: 6px 20px;
+            border-radius: 60px;
+            color: #166534;
+            letter-spacing: 0.5px;
+            font-family: monospace;
+        }
+        .total-value {
+            background: #1f6e8c;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .badge-info {
+            background: #e2edf2;
+            padding: 8px 16px;
+            border-radius: 28px;
+            font-size: 0.75rem;
+            color: #2c5a74;
+            display: inline-block;
+        }
+        @media (max-width: 780px) {
+            .input-group label {
+                width: 100%;
+            }
+            .keterangan {
+                margin-left: 0;
+            }
+            .card {
+                padding: 1.2rem;
+            }
+        }
+        .cargo-highlight {
+            background: #fef7e0;
+            border-left: 5px solid #f4b942;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #5c7f8c;
+            margin-top: 1rem;
+        }
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 24px;
+            overflow-x: auto;
+            display: block;
+            font-size: 0.85rem;
+        }
+        .matrix-table th, .matrix-table td {
+            border: 1px solid #d4e2ec;
+            padding: 12px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+        .matrix-table th {
+            background: #e2edf2;
+            font-weight: 700;
+            color: #1a4c66;
+        }
+        .matrix-table td {
+            background: white;
+        }
+        .matrix-note {
+            font-size: 0.7rem;
+            color: #6f8fa0;
+            margin-top: 12px;
+            padding: 8px 12px;
+            background: #f0f6fa;
+            border-radius: 20px;
+        }
+        .select-note {
+            font-size: 0.7rem;
+            color: #5f8b9c;
+            margin-top: 4px;
+            margin-left: 280px;
+        }
+        .cargo-count {
+            font-size: 0.7rem;
+            color: #2c7da0;
+            margin-top: 5px;
+            text-align: right;
+        }
+        .formula-info {
+            background: #e8f0fe;
+            padding: 10px 15px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: #1e4663;
+            margin-top: 15px;
+        }
+        .logout-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            transition: 0.2s;
+        }
+        .logout-btn:hover {
+            background: #c82333;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+<div id="passwordOverlay" class="password-overlay">
+    <div class="password-modal">
+        <h2>🔐 Akses Terbatas</h2>
+        <p>PT Sumberdaya Sewatama<br>Miscellaneous Calculator</p>
+        <input type="password" id="passwordInput" class="password-input" placeholder="Masukkan Password" autofocus>
+        <button id="submitPassword" class="password-btn">MASUK</button>
+        <div id="errorMsg" class="error-message">❌ Password salah! Silakan coba lagi.</div>
+    </div>
+</div>
+
+<div id="mainContent" class="main-content">
+    <div class="container">
+        <div class="app-header">
+            <h1>📊 MISCELLANEOUS CALCULATOR - PT SUMBERDAYA SEWATAMA</h1>
+            <p>Simulasi Pagu Akomodasi · Transportasi · Konsumsi · Kargo</p>
+        </div>
+
+        <!-- CARD INPUT UTAMA -->
+        <div class="card">
+            <div class="card-title">✈️ INPUT PERJALANAN & MANPOWER</div>
+            <div class="grid-2col">
+                <div>
+                    <div class="input-group">
+                        <label>📍 Lokasi Keberangkatan</label>
+                        <select id="lokasiKeberangkatan">
+                            <option value="JABODETABEK">JABODETABEK</option>
+                            <option value="Jawa Barat">Jawa Barat</option>
+                            <option value="Banten">Banten</option>
+                            <option value="Jawa Tengah">Jawa Tengah</option>
+                            <option value="DI Yogyakarta">DI Yogyakarta</option>
+                            <option value="Jawa Timur">Jawa Timur</option>
+                            <option value="Bali">Bali</option>
+                            <option value="Nusa Tenggara Barat">Nusa Tenggara Barat</option>
+                            <option value="Nusa Tenggara Timur">Nusa Tenggara Timur</option>
+                            <option value="Aceh">Aceh</option>
+                            <option value="Sumatera Utara">Sumatera Utara</option>
+                            <option value="Riau">Riau</option>
+                            <option value="Jambi">Jambi</option>
+                            <option value="Sumatera Barat">Sumatera Barat</option>
+                            <option value="Bengkulu">Bengkulu</option>
+                            <option value="Sumatera Selatan">Sumatera Selatan</option>
+                            <option value="Lampung">Lampung</option>
+                            <option value="Kalimantan Barat">Kalimantan Barat</option>
+                            <option value="Kalimantan Timur">Kalimantan Timur</option>
+                            <option value="Kalimantan Selatan">Kalimantan Selatan</option>
+                            <option value="Kalimantan Tengah">Kalimantan Tengah</option>
+                            <option value="Kalimantan Utara">Kalimantan Utara</option>
+                            <option value="Sulawesi Utara">Sulawesi Utara</option>
+                            <option value="Sulawesi Tengah">Sulawesi Tengah</option>
+                            <option value="Sulawesi Tenggara">Sulawesi Tenggara</option>
+                            <option value="Sulawesi Selatan">Sulawesi Selatan</option>
+                            <option value="Sulawesi Barat">Sulawesi Barat</option>
+                            <option value="Maluku">Maluku</option>
+                            <option value="Maluku Utara">Maluku Utara</option>
+                            <option value="Papua">Papua</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>📍 Lokasi Tujuan</label>
+                        <select id="lokasiTujuan">
+                            <option value="JABODETABEK">JABODETABEK</option>
+                            <option value="Jawa Barat">Jawa Barat</option>
+                            <option value="Banten">Banten</option>
+                            <option value="Jawa Tengah">Jawa Tengah</option>
+                            <option value="DI Yogyakarta">DI Yogyakarta</option>
+                            <option value="Jawa Timur">Jawa Timur</option>
+                            <option value="Bali">Bali</option>
+                            <option value="Nusa Tenggara Barat" selected>Nusa Tenggara Barat</option>
+                            <option value="Nusa Tenggara Timur">Nusa Tenggara Timur</option>
+                            <option value="Aceh">Aceh</option>
+                            <option value="Sumatera Utara">Sumatera Utara</option>
+                            <option value="Riau">Riau</option>
+                            <option value="Jambi">Jambi</option>
+                            <option value="Sumatera Barat">Sumatera Barat</option>
+                            <option value="Bengkulu">Bengkulu</option>
+                            <option value="Sumatera Selatan">Sumatera Selatan</option>
+                            <option value="Lampung">Lampung</option>
+                            <option value="Kalimantan Barat">Kalimantan Barat</option>
+                            <option value="Kalimantan Timur">Kalimantan Timur</option>
+                            <option value="Kalimantan Selatan">Kalimantan Selatan</option>
+                            <option value="Kalimantan Tengah">Kalimantan Tengah</option>
+                            <option value="Kalimantan Utara">Kalimantan Utara</option>
+                            <option value="Sulawesi Utara">Sulawesi Utara</option>
+                            <option value="Sulawesi Tengah">Sulawesi Tengah</option>
+                            <option value="Sulawesi Tenggara">Sulawesi Tenggara</option>
+                            <option value="Sulawesi Selatan">Sulawesi Selatan</option>
+                            <option value="Sulawesi Barat">Sulawesi Barat</option>
+                            <option value="Maluku">Maluku</option>
+                            <option value="Maluku Utara">Maluku Utara</option>
+                            <option value="Papua">Papua</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>👥 Jumlah Manpower (Orang)</label>
+                        <input type="number" id="jumlahManpower" value="4" step="1" min="1">
+                    </div>
+                    <div class="input-group">
+                        <label>📅 Total Durasi Pekerjaan (Hari)</label>
+                        <input type="number" id="totalDurasi" value="10" step="1" min="1">
+                    </div>
+                    <div class="input-group">
+                        <label>✈️ Tiket Pesawat Berangkat (Non-Garuda / Batik / Pelita)</label>
+                        <input type="text" id="tiketBerangkat" value="1.800.000">
+                    </div>
+                    <div class="keterangan">Cek harga di www.traveloka.com atau sejenisnya</div>
+                    <div class="input-group">
+                        <label>✈️ Tiket Pesawat Pulang (Non-Garuda / Batik / Pelita)</label>
+                        <input type="text" id="tiketPulang" value="1.800.000">
+                    </div>
+                    <div class="keterangan">Cek harga di www.traveloka.com atau sejenisnya</div>
+                    <div class="input-group">
+                        <label>🚕 Taksi ke Bandara (per trip)</label>
+                        <input type="text" id="taksiBandara" value="300.000">
+                    </div>
+                    <div class="keterangan">per trip (gabung 2 atau 3 orang)</div>
+                    <div class="input-group">
+                        <label>🛏️ Jumlah Kamar Tidur</label>
+                        <input type="number" id="jumlahKamar" value="2" step="1" min="0">
+                    </div>
+                    <div class="keterangan">1 kamar ditempati 2-3 orang. Jika 0 maka akomodasi = 0</div>
+                </div>
+                <div>
+                    <div class="result-row">
+                        <span class="result-label">✈️ Pagu Tiket Pesawat</span>
+                        <span class="result-value" id="paguTiket">Rp0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">🏨 Pagu Akomodasi (Hotel / Penginapan)</span>
+                        <span class="result-value" id="paguAkomodasi">Rp0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">🚗 Pagu Transportasi Lokal</span>
+                        <span class="result-value" id="paguTransportasi">Rp0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">🍽️ Pagu Konsumsi</span>
+                        <span class="result-value" id="paguKonsumsi">Rp0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">💰 TOTAL PAGU</span>
+                        <span class="result-value total-value" id="totalPagu">Rp0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="formula-info">
+                📐 <strong>Formula Perhitungan (Sesuai Excel):</strong><br>
+                • Tiket = Jumlah Manpower × (Harga Berangkat + Harga Pulang)<br>
+                • Akomodasi = Jumlah Kamar × (Durasi - 1) × Rate Akomodasi<br>
+                • Transportasi = (Durasi × Rate Transportasi) + (2 × Taksi Bandara)<br>
+                • Konsumsi = Jumlah Manpower × Durasi × Rate Konsumsi
+            </div>
+        </div>
+
+        <!-- KARGO CARD -->
+        <div class="card cargo-highlight">
+            <div class="card-title">📦 STANDARDISASI KARGO</div>
+            <div class="grid-2col">
+                <div>
+                    <div class="input-group">
+                        <label>🏭 Lokasi Asal (Origin)</label>
+                        <select id="kargoAsal">
+                            <option value="JAKARTA" selected>JAKARTA</option>
+                            <option value="LOMBOK">LOMBOK</option>
+                            <option value="SURABAYA">SURABAYA</option>
+                            <option value="BALIKPAPAN">BALIKPAPAN</option>
+                            <option value="MAKASSAR">MAKASSAR</option>
+                            <option value="MEDAN">MEDAN</option>
+                            <option value="PALEMBANG">PALEMBANG</option>
+                            <option value="PADANG">PADANG</option>
+                            <option value="PEKANBARU">PEKANBARU</option>
+                            <option value="PONTIANAK">PONTIANAK</option>
+                            <option value="MANADO">MANADO</option>
+                            <option value="KUPANG">KUPANG</option>
+                            <option value="AMBON">AMBON</option>
+                            <option value="JAYAPURA">JAYAPURA</option>
+                            <option value="SORONG">SORONG</option>
+                            <option value="TERNATE">TERNATE</option>
+                            <option value="TIMIKA">TIMIKA</option>
+                            <option value="MERAUKE">MERAUKE</option>
+                        </select>
+                    </div>
+                    <div class="select-note">*Berdasarkan data Cargo Rate (Service XQ)</div>
+                    <div class="input-group">
+                        <label>📍 Lokasi Tujuan (Destination)</label>
+                        <select id="kargoTujuan">
+                            <option value="LOMBOK" selected>LOMBOK</option>
+                            <option value="JAKARTA">JAKARTA</option>
+                            <option value="SURABAYA">SURABAYA</option>
+                            <option value="BALIKPAPAN">BALIKPAPAN</option>
+                            <option value="MAKASSAR">MAKASSAR</option>
+                            <option value="MEDAN">MEDAN</option>
+                            <option value="PALEMBANG">PALEMBANG</option>
+                        </select>
+                    </div>
+                    <div class="select-note">*Berdasarkan data Cargo Rate (Service XQ)</div>
+                    <div class="input-group">
+                        <label>⚖️ Berat Kargo (kg)</label>
+                        <input type="number" id="beratKargo" value="170" step="10" min="1">
+                    </div>
+                </div>
+                <div>
+                    <div class="result-row">
+                        <span class="result-label">💵 Pagu Kargo (Rp / kg)</span>
+                        <span class="result-value" id="paguPerKg">Rp0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">⏱️ Lead Time (hari)</span>
+                        <span class="result-value" id="leadTimeKargo">0 hari</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">📦 Total Pagu Kargo (Rp)</span>
+                        <span class="result-value total-value" id="totalPaguKargo">Rp0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="badge-info" style="margin-top: 12px;">💡 Data rate kargo mengacu pada Cargo Rate (Service XQ) berdasarkan kombinasi Origin dan Destination dari file Excel.</div>
+        </div>
+
+        <!-- MATRIX PAGU MAKSIMUM -->
+        <div class="card">
+            <div class="card-title">📋 MATRIX PAGU MAKSIMUM AKOMODASI DAN TRANSPORTASI MANPOWER</div>
+            <div style="overflow-x: auto;">
+                <table class="matrix-table">
+                    <thead>
+                        <tr><th>No.</th><th>Deskripsi</th><th>Keterangan</th><th>Jawa</th><th>Bali & Nusra</th><th>Sumatera</th><th>Kalimantan</th><th>Sulawesi</th><th>Maluku</th><th>Papua</th> </thead>
+                    <tbody>
+                        <tr><td>1</td><td>Tiket Pesawat (Kelas Ekonomi)</td><td>/ orang</td><td>N/A</td><td>Non Garuda / Batik / Pelita</td><td>Non Garuda / Batik / Pelita</td><td>Non Garuda / Batik / Pelita</td><td>Non Garuda / Batik / Pelita</td><td>Non Garuda / Batik / Pelita</td><td>Non Garuda / Batik / Pelita</td></tr>
+                        <tr><td>2</td><td>Hotel / Penginapan</td><td>/ kamar / hari</td><td>250.000</td><td>300.000</td><td>300.000</td><td>350.000</td><td>350.000</td><td>350.000</td><td>400.000</td></tr>
+                        <tr><td>3</td><td>Makan</td><td>/ orang / hari</td><td>150.000</td><td>150.000</td><td>150.000</td><td>200.000</td><td>200.000</td><td>250.000</td><td>250.000</td></tr>
+                        <tr><td>4</td><td>Transportasi Lokal (unit,BBM, parkir, tol)</td><td>/ hari</td><td>500.000</td><td>500.000</td><td>500.000</td><td>750.000</td><td>750.000</td><td>900.000</td><td>900.000</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="matrix-note">📌 Keterangan: Di luar matriks di atas, untuk lokasi remote area / pertambangan akan disesuaikan berdasarkan kondisi aktual.</div>
+        </div>
+        <footer>Miscellaneous Calculator - PT Sumberdaya Sewatama © 2025</footer>
+    </div>
+    <button id="logoutBtn" class="logout-btn">🔒 Logout</button>
+</div>
+
+<script>
+    // Password Configuration
+    const CORRECT_PASSWORD = "$3W@t4ma";
+    
+    // Data Master Akomodasi berdasarkan Matrix (sesuai tabel matrix)
+    const miscData = {
+        // Jawa
+        "JABODETABEK": { akomodasi: 250000, transportasi: 500000, konsumsi: 150000 },
+        "Jawa Barat": { akomodasi: 250000, transportasi: 500000, konsumsi: 150000 },
+        "Banten": { akomodasi: 250000, transportasi: 500000, konsumsi: 150000 },
+        "Jawa Tengah": { akomodasi: 250000, transportasi: 500000, konsumsi: 150000 },
+        "DI Yogyakarta": { akomodasi: 250000, transportasi: 500000, konsumsi: 150000 },
+        "Jawa Timur": { akomodasi: 250000, transportasi: 500000, konsumsi: 150000 },
+        // Bali & Nusra
+        "Bali": { akomodasi: 300000, transportasi: 500000, konsumsi: 150000 },
+        "Nusa Tenggara Barat": { akomodasi: 300000, transportasi: 500000, konsumsi: 150000 },
+        "Nusa Tenggara Timur": { akomodasi: 300000, transportasi: 500000, konsumsi: 150000 },
+        // Sumatera
+        "Aceh": { akomodasi: 300000, transportasi: 500000, konsumsi: 150000 },
+        "Sumatera Utara": { akomodasi: 300000, transportasi: 500000, konsumsi: 150000 },
+        "Riau": { akomodasi: 300000, transportasi: 500000, konsumsi: 150000 },
+        "Jambi": { akomodasi: 300000, transportasi: 500000, konsumsi: 150000 },
+        "Sumatera Barat": { akomodasi: 300000, transportasi: 500000, konsumsi: 150000 },
+        "Bengkulu": { akomodasi: 300000, transportasi: 500000, konsumsi: 150000 },
+        "Sumatera Selatan": { akomodasi: 300000, transportasi: 500000, konsumsi: 150000 },
+        "Lampung": { akomodasi: 300000, transportasi: 500000, konsumsi: 150000 },
+        // Kalimantan
+        "Kalimantan Barat": { akomodasi: 350000, transportasi: 750000, konsumsi: 200000 },
+        "Kalimantan Timur": { akomodasi: 350000, transportasi: 750000, konsumsi: 200000 },
+        "Kalimantan Selatan": { akomodasi: 350000, transportasi: 750000, konsumsi: 200000 },
+        "Kalimantan Tengah": { akomodasi: 350000, transportasi: 750000, konsumsi: 200000 },
+        "Kalimantan Utara": { akomodasi: 350000, transportasi: 750000, konsumsi: 200000 },
+        // Sulawesi
+        "Sulawesi Utara": { akomodasi: 350000, transportasi: 750000, konsumsi: 200000 },
+        "Sulawesi Tengah": { akomodasi: 350000, transportasi: 750000, konsumsi: 200000 },
+        "Sulawesi Tenggara": { akomodasi: 350000, transportasi: 750000, konsumsi: 200000 },
+        "Sulawesi Selatan": { akomodasi: 350000, transportasi: 750000, konsumsi: 200000 },
+        "Sulawesi Barat": { akomodasi: 350000, transportasi: 750000, konsumsi: 200000 },
+        // Maluku
+        "Maluku": { akomodasi: 350000, transportasi: 900000, konsumsi: 250000 },
+        "Maluku Utara": { akomodasi: 350000, transportasi: 900000, konsumsi: 250000 },
+        // Papua
+        "Papua": { akomodasi: 400000, transportasi: 900000, konsumsi: 250000 }
+    };
+
+    // Data Cargo Rate berdasarkan file Excel (Service XQ)
+    // Menggunakan data yang sudah disediakan dalam file excel
+    const cargoRatesData = [
+        // Format: [Origin, Destination, Rate, LeadTime]
+        ["JAKARTA", "LOMBOK", 41650, 3],
+        ["JAKARTA", "SURABAYA", 27900, 1],
+        ["JAKARTA", "BALIKPAPAN", 52250, 1],
+        ["JAKARTA", "MAKASSAR", 57800, 1],
+        ["JAKARTA", "MEDAN", 44400, 1],
+        ["JAKARTA", "PALEMBANG", 29200, 1],
+        ["JAKARTA", "PADANG", 37550, 1],
+        ["JAKARTA", "PEKANBARU", 37650, 1],
+        ["JAKARTA", "PONTIANAK", 47350, 1],
+        ["JAKARTA", "MANADO", 81350, 2],
+        ["JAKARTA", "KUPANG", 85400, 2],
+        ["JAKARTA", "AMBON", 135150, 2],
+        ["JAKARTA", "JAYAPURA", 126100, 2],
+        ["JAKARTA", "SORONG", 109650, 2],
+        ["JAKARTA", "TERNATE", 85300, 2],
+        ["JAKARTA", "TIMIKA", 162400, 3],
+        ["JAKARTA", "MERAUKE", 190600, 3],
+        ["LOMBOK", "JAKARTA", 41650, 3],
+        ["LOMBOK", "SURABAYA", 38750, 2],
+        ["SURABAYA", "JAKARTA", 36300, 1],
+        ["SURABAYA", "LOMBOK", 38750, 2],
+        ["SURABAYA", "BALIKPAPAN", 62400, 1],
+        ["BALIKPAPAN", "JAKARTA", 42000, 1],
+        ["BALIKPAPAN", "SURABAYA", 39150, 1],
+        ["MAKASSAR", "JAKARTA", 32350, 2],
+        ["MAKASSAR", "SURABAYA", 35200, 1],
+        ["MEDAN", "JAKARTA", 44400, 1],
+        ["PALEMBANG", "JAKARTA", 29950, 1],
+        ["PADANG", "JAKARTA", 31350, 2],
+        ["PEKANBARU", "JAKARTA", 21350, 1],
+        ["PONTIANAK", "JAKARTA", 60100, 2],
+        ["MANADO", "JAKARTA", 47050, 2],
+        ["KUPANG", "JAKARTA", 73000, 4],
+        ["AMBON", "JAKARTA", 58900, 2],
+        ["JAYAPURA", "JAKARTA", 123000, 3],
+        ["SORONG", "JAKARTA", 59250, 2],
+        ["TERNATE", "JAKARTA", 68850, 3],
+        ["TIMIKA", "JAKARTA", 86450, 3],
+        ["MERAUKE", "JAKARTA", 145500, 4]
+    ];
+    
+    // Build cargo map
+    const cargoMap = new Map();
+    for (let [origin, dest, rate, lead] of cargoRatesData) {
+        const key = `${origin.toUpperCase().trim()}|${dest.toUpperCase().trim()}`;
+        cargoMap.set(key, { rate: rate, leadtime: lead });
+    }
+    
+    // Collect unique origins and destinations for dropdowns
+    const originSet = new Set();
+    const destSet = new Set();
+    for (let [origin, dest] of cargoRatesData) {
+        originSet.add(origin);
+        destSet.add(dest);
+    }
+    
+    const sortedOrigins = Array.from(originSet).sort((a,b) => a.localeCompare(b));
+    const sortedDests = Array.from(destSet).sort((a,b) => a.localeCompare(b));
+    
+    function populateCargoSelects() {
+        const originSelect = document.getElementById('kargoAsal');
+        const destSelect = document.getElementById('kargoTujuan');
+        
+        originSelect.innerHTML = '';
+        destSelect.innerHTML = '';
+        
+        sortedOrigins.forEach(origin => {
+            const option = document.createElement('option');
+            option.value = origin;
+            option.textContent = origin;
+            originSelect.appendChild(option);
+        });
+        
+        sortedDests.forEach(dest => {
+            const option = document.createElement('option');
+            option.value = dest;
+            option.textContent = dest;
+            destSelect.appendChild(option);
+        });
+        
+        if (sortedOrigins.includes("JAKARTA")) originSelect.value = "JAKARTA";
+        if (sortedDests.includes("LOMBOK")) destSelect.value = "LOMBOK";
+        
+        document.getElementById('cargoCountInfo').innerHTML = `📋 Total Origin: ${sortedOrigins.length} | Total Destination: ${sortedDests.length}`;
+    }
+    
+    function getCargoRate(origin, destination) {
+        if (!origin || !destination) return null;
+        const key = `${origin.toUpperCase().trim()}|${destination.toUpperCase().trim()}`;
+        if (cargoMap.has(key)) return cargoMap.get(key);
+        const reverseKey = `${destination.toUpperCase().trim()}|${origin.toUpperCase().trim()}`;
+        return cargoMap.get(reverseKey) || null;
+    }
+
+    function getRateByLocation(lokasi) {
+        return miscData[lokasi] || { akomodasi: 300000, transportasi: 500000, konsumsi: 150000 };
+    }
+
+    function formatRupiah(angka) {
+        if (isNaN(angka)) angka = 0;
+        return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(angka);
+    }
+
+    function parseRupiah(value) {
+        if (typeof value === 'number') return value;
+        let cleaned = String(value).replace(/\./g, '').replace(/[^0-9-]/g, '');
+        let num = parseInt(cleaned, 10);
+        return isNaN(num) ? 0 : num;
+    }
+
+    function formatInputThousand(value) {
+        let num = parseRupiah(value);
+        return new Intl.NumberFormat('id-ID').format(num);
+    }
+
+    function updateAllCalculations() {
+        let manpower = parseFloat(document.getElementById('jumlahManpower').value) || 1;
+        let durasi = parseFloat(document.getElementById('totalDurasi').value) || 1;
+        let tiketBerangkat = parseRupiah(document.getElementById('tiketBerangkat').value);
+        let tiketPulang = parseRupiah(document.getElementById('tiketPulang').value);
+        let taksi = parseRupiah(document.getElementById('taksiBandara').value);
+        let jumlahKamar = parseFloat(document.getElementById('jumlahKamar').value) || 0;
+        const lokasiTujuan = document.getElementById('lokasiTujuan').value;
+        const rate = getRateByLocation(lokasiTujuan);
+        
+        // Formula sesuai Excel:
+        const paguTiket = manpower * (tiketBerangkat + tiketPulang);
+        let malamMenginap = Math.max(0, durasi - 1);
+        const paguAkomodasi = jumlahKamar * malamMenginap * rate.akomodasi;
+        const paguTransportasi = (durasi * rate.transportasi) + (2 * taksi);
+        const paguKonsumsi = manpower * durasi * rate.konsumsi;
+        const totalPagu = paguTiket + paguAkomodasi + paguTransportasi + paguKonsumsi;
+        
+        // KARGO
+        const asal = document.getElementById('kargoAsal').value;
+        const tujuan = document.getElementById('kargoTujuan').value;
+        const berat = parseFloat(document.getElementById('beratKargo').value) || 0;
+        let cargoObj = getCargoRate(asal, tujuan);
+        let rateKg = 0, lead = 0;
+        if (cargoObj) { rateKg = cargoObj.rate; lead = cargoObj.leadtime; }
+        const totalKargo = rateKg * berat;
+        
+        document.getElementById('paguTiket').innerText = formatRupiah(paguTiket);
+        document.getElementById('paguAkomodasi').innerText = formatRupiah(paguAkomodasi);
+        document.getElementById('paguTransportasi').innerText = formatRupiah(paguTransportasi);
+        document.getElementById('paguKonsumsi').innerText = formatRupiah(paguKonsumsi);
+        document.getElementById('totalPagu').innerText = formatRupiah(totalPagu);
+        document.getElementById('paguPerKg').innerText = formatRupiah(rateKg);
+        document.getElementById('leadTimeKargo').innerText = lead + " hari";
+        document.getElementById('totalPaguKargo').innerText = formatRupiah(totalKargo);
+    }
+    
+    // Password protection functions
+    function checkPassword() {
+        const passwordInput = document.getElementById('passwordInput');
+        const errorMsg = document.getElementById('errorMsg');
+        const enteredPassword = passwordInput.value;
+        
+        if (enteredPassword === CORRECT_PASSWORD) {
+            document.getElementById('passwordOverlay').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+            populateCargoSelects();
+            updateAllCalculations();
+        } else {
+            errorMsg.style.display = 'block';
+            passwordInput.value = '';
+            passwordInput.focus();
+        }
+    }
+    
+    function logout() {
+        document.getElementById('passwordOverlay').style.display = 'flex';
+        document.getElementById('mainContent').style.display = 'none';
+        document.getElementById('passwordInput').value = '';
+        document.getElementById('errorMsg').style.display = 'none';
+    }
+    
+    // Handle Enter key press
+    function handleKeyPress(event) {
+        if (event.key === 'Enter') {
+            checkPassword();
+        }
+    }
+    
+    // Initialize event listeners
+    document.getElementById('submitPassword').addEventListener('click', checkPassword);
+    document.getElementById('passwordInput').addEventListener('keypress', handleKeyPress);
+    document.getElementById('logoutBtn').addEventListener('click', logout);
+    
+    const allInputs = ['lokasiKeberangkatan', 'lokasiTujuan', 'jumlahManpower', 'totalDurasi', 
+                       'tiketBerangkat', 'tiketPulang', 'taksiBandara', 'jumlahKamar',
+                       'kargoAsal', 'kargoTujuan', 'beratKargo'];
+    allInputs.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('input', () => updateAllCalculations());
+            el.addEventListener('change', () => updateAllCalculations());
+        }
+    });
+    
+    const rupiahFields = ['tiketBerangkat', 'tiketPulang', 'taksiBandara'];
+    rupiahFields.forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('blur', function() {
+            let raw = parseRupiah(this.value);
+            if (!isNaN(raw)) this.value = formatInputThousand(raw);
+            updateAllCalculations();
+        });
+    });
+    
+    // Add cargo count info element
+    const cargoCard = document.querySelector('.cargo-highlight');
+    const cargoInfo = document.createElement('div');
+    cargoInfo.id = 'cargoCountInfo';
+    cargoInfo.className = 'cargo-count';
+    cargoInfo.style.marginTop = '10px';
+    cargoCard.appendChild(cargoInfo);
+</script>
+</body>
+</html>
